@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F5C3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arbain">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;600;700&family=Lora:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--gold:#B8860B;--gold-light:#D4A017;--gold-pale:#FDF6E3;--gold-border:#E8C97A;
+--ink:#1C1208;--ink-mid:#3D2B0F;--ink-soft:#6B5340;--ink-muted:#9C8270;
+--cream:#FFFDF5;--cream2:#FBF6EC;--cream3:#F5EDD8;
+--green:#0F5C3A;--green-light:#1A8A56;--green-pale:#E8F5EE;
+--brown:#6B3E1F;--brown-light:#8B5E3C;
+--radius:12px;--radius-lg:18px;--shadow:0 2px 12px rgba(28,18,8,0.12);
+}
+body{font-family:'Inter',sans-serif;background:#F0E8D0;min-height:100vh;max-width:420px;margin:0 auto;position:relative;overflow-x:hidden;}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;min-height:100vh;background:var(--cream);}
+.screen.active{display:flex;}
+
+/* STATUS BAR */
+.status-bar{background:var(--green);padding:6px 16px 4px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:rgba(255,255,255,0.85);font-weight:500;}
+
+/* HEADER */
+.app-header{background:var(--green);padding:12px 16px 16px;position:relative;}
+.app-header-title{font-family:'Lora',serif;font-size:18px;font-weight:600;color:#fff;text-align:center;}
+.app-header-sub{font-family:'Amiri',serif;font-size:13px;color:rgba(255,255,255,0.75);text-align:center;margin-top:2px;}
+.header-arabic{font-family:'Noto Naskh Arabic',serif;font-size:20px;color:var(--gold-light);text-align:center;margin-top:4px;direction:rtl;}
+.back-btn{position:absolute;left:12px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.15);border:none;border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px;}
+
+/* SEARCH BAR */
+.search-wrap{padding:12px 16px;background:var(--cream);}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--cream2);border:1.5px solid var(--gold-border);border-radius:10px;padding:8px 12px;}
+.search-box input{flex:1;border:none;background:transparent;font-size:14px;color:var(--ink);font-family:'Inter',sans-serif;outline:none;}
+.search-box input::placeholder{color:var(--ink-muted);}
+.search-box .si{color:var(--gold);font-size:16px;}
+
+/* TABS */
+.tabs{display:flex;background:var(--cream2);border-bottom:1.5px solid var(--gold-border);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:none;padding:10px 14px;font-size:12px;font-weight:500;color:var(--ink-soft);border-bottom:2.5px solid transparent;cursor:pointer;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;}
+.tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:600;}
+
+/* HADIS LIST */
+.hadis-list{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;}
+.hadis-card{background:#fff;border:1px solid var(--gold-border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all 0.2s;}
+.hadis-card:active{transform:scale(0.98);}
+.hadis-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.hadis-num{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.hadis-tema{flex:1;}
+.hadis-tema-title{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3;}
+.hadis-tema-rawi{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.hadis-arabic{font-family:'Noto Naskh Arabic',serif;font-size:15px;color:var(--ink);direction:rtl;text-align:right;line-height:1.8;border-top:1px solid var(--cream3);padding-top:8px;margin-top:4px;}
+.hadis-preview{font-size:12px;color:var(--ink-soft);margin-top:6px;line-height:1.5;border-top:1px solid var(--cream3);padding-top:6px;font-style:italic;}
+.hadis-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;}
+.badge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:500;}
+.badge-green{background:var(--green-pale);color:var(--green);}
+.badge-gold{background:#FEF9E7;color:var(--brown);}
+
+/* DETAIL SCREEN */
+.detail-scroll{flex:1;overflow-y:auto;}
+.detail-arabic-box{background:var(--gold-pale);border:1px solid var(--gold-border);border-radius:var(--radius);padding:16px;margin:12px 16px;}
+.detail-arabic-text{font-family:'Noto Naskh Arabic',serif;font-size:20px;color:var(--ink);direction:rtl;text-align:right;line-height:2;margin-bottom:8px;}
+.detail-label{font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+.detail-section{margin:10px 16px;background:#fff;border:1px solid var(--gold-border);border-radius:var(--radius);overflow:hidden;}
+.detail-section-header{background:var(--cream3);padding:10px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;}
+.detail-section-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.detail-section-title{font-size:13px;font-weight:600;color:var(--ink);}
+.detail-section-toggle{margin-left:auto;color:var(--ink-soft);font-size:14px;transition:transform 0.2s;}
+.detail-section-toggle.open{transform:rotate(180deg);}
+.detail-section-body{padding:12px 14px;font-size:13px;color:var(--ink-soft);line-height:1.7;border-top:1px solid var(--cream3);}
+.detail-section-body.hidden{display:none;}
+
+/* SANAD */
+.sanad-chain{display:flex;flex-direction:column;gap:4px;}
+.sanad-item{display:flex;align-items:center;gap:8px;padding:6px 0;}
+.sanad-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.sanad-line{width:1.5px;height:16px;background:var(--gold-border);margin-left:3.5px;}
+.sanad-name{font-size:13px;color:var(--ink);font-weight:500;}
+.sanad-role{font-size:11px;color:var(--ink-muted);}
+
+/* BOTTOM NAV */
+.bottom-nav{background:#fff;border-top:1px solid var(--gold-border);display:flex;padding:8px 0 4px;safe-area-inset-bottom:env(safe-area-inset-bottom);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0;border:none;background:none;}
+.nav-item .ni{font-size:20px;color:var(--ink-muted);}
+.nav-item .nl{font-size:10px;color:var(--ink-muted);}
+.nav-item.active .ni,.nav-item.active .nl{color:var(--green);}
+
+/* BERANDA */
+.hero-banner{background:linear-gradient(135deg,var(--green) 0%,#0D7A4A 100%);padding:20px 16px;text-align:center;position:relative;overflow:hidden;}
+.hero-banner::before{content:'';position:absolute;top:-20px;right:-20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.06);}
+.hero-banner::after{content:'';position:absolute;bottom:-30px;left:-10px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,0.05);}
+.hero-arabic{font-family:'Noto Naskh Arabic',serif;font-size:26px;color:var(--gold-light);direction:rtl;line-height:1.6;margin-bottom:6px;}
+.hero-title{font-family:'Lora',serif;font-size:16px;font-weight:600;color:#fff;}
+.hero-sub{font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px;}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 16px;}
+.stat-card{background:#fff;border:1px solid var(--gold-border);border-radius:var(--radius);padding:12px 8px;text-align:center;}
+.stat-num{font-size:22px;font-weight:700;color:var(--green);}
+.stat-lbl{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.section-title{font-size:14px;font-weight:600;color:var(--ink);padding:8px 16px 4px;}
+.tema-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none;}
+.tema-chips::-webkit-scrollbar{display:none;}
+.tema-chip{flex:none;background:#fff;border:1.5px solid var(--gold-border);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:500;color:var(--ink-soft);cursor:pointer;white-space:nowrap;}
+.tema-chip.active,.tema-chip:active{background:var(--green);color:#fff;border-color:var(--green);}
+.featured-card{margin:0 16px 10px;background:#fff;border:1px solid var(--gold-border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;}
+.featured-label{font-size:10px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;}
+
+/* SEARCH SCREEN */
+.search-results{flex:1;overflow-y:auto;padding:8px 16px;}
+.search-cat{font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.5px;padding:8px 0 6px;}
+.result-item{background:#fff;border:1px solid var(--gold-border);border-radius:var(--radius);padding:12px;margin-bottom:8px;cursor:pointer;}
+.result-item:active{transform:scale(0.98);}
+.highlight{background:#FFF3CD;color:var(--ink);border-radius:3px;padding:0 2px;}
+.empty-state{text-align:center;padding:40px 16px;color:var(--ink-muted);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-text{font-size:14px;}
+
+/* TENTANG */
+.about-content{padding:16px;}
+.about-section{background:#fff;border:1px solid var(--gold-border);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+.about-section h3{font-family:'Lora',serif;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+.about-section p{font-size:12px;color:var(--ink-soft);line-height:1.6;}
+
+/* LOADING */
+.loading{display:flex;align-items:center;justify-content:center;gap:8px;padding:20px;color:var(--ink-soft);font-size:13px;}
+.spinner{width:16px;height:16px;border:2px solid var(--cream3);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js')
+    .then(() => console.log('SW registered'))
+    .catch(e => console.log('SW error', e));
+}
+</script>
+<body>
+
+<!-- BERANDA -->
+<div class="screen active" id="screen-home">
+  <div class="status-bar"><span>9:41</span><span>●●●○ WiFi 🔋</span></div>
+  <div class="app-header" style="padding:12px 16px 14px;">
+    <div class="header-arabic">الأربعون النووية</div>
+    <div class="app-header-title">Hadis Arbain Nawawi</div>
+    <div class="app-header-sub">Kumpulan 42 Hadis Pilihan Imam Nawawi</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">42</div><div class="stat-lbl">Hadis</div></div>
+      <div class="stat-card"><div class="stat-num">42</div><div class="stat-lbl">Tema</div></div>
+      <div class="stat-card"><div class="stat-num">7</div><div class="stat-lbl">Kategori</div></div>
+    </div>
+    <div class="section-title">Tema Utama</div>
+    <div class="tema-chips" id="tema-chips-home">
+      <div class="tema-chip active" onclick="filterTema(this,'')">Semua</div>
+      <div class="tema-chip" onclick="filterTema(this,'aqidah')">Aqidah</div>
+      <div class="tema-chip" onclick="filterTema(this,'ibadah')">Ibadah</div>
+      <div class="tema-chip" onclick="filterTema(this,'akhlak')">Akhlak</div>
+      <div class="tema-chip" onclick="filterTema(this,'muamalah')">Muamalah</div>
+      <div class="tema-chip" onclick="filterTema(this,'adab')">Adab</div>
+    </div>
+    <div class="section-title">Daftar Hadis</div>
+    <div id="home-list" style="padding:0 16px 80px;display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="goHome()"><span class="ni">🏠</span><span class="nl">Beranda</span></button>
+    <button class="nav-item" onclick="goSearch()"><span class="ni">🔍</span><span class="nl">Cari</span></button>
+    <button class="nav-item" onclick="goAbout()"><span class="ni">📖</span><span class="nl">Tentang</span></button>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="screen" id="screen-search">
+  <div class="status-bar"><span>9:41</span><span>●●●○ WiFi 🔋</span></div>
+  <div class="app-header" style="padding:12px 16px 14px;">
+    <div class="app-header-title">Pencarian</div>
+    <div class="app-header-sub">Cari hadis, tema, atau terjemahan</div>
+  </div>
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="si">🔍</span>
+      <input type="text" id="main-search" placeholder="Ketik kata kunci..." oninput="doSearch(this.value)">
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="setSearchTab(this,'all')">Semua</button>
+    <button class="tab" onclick="setSearchTab(this,'tema')">Tema</button>
+    <button class="tab" onclick="setSearchTab(this,'terjemahan')">Terjemahan</button>
+    <button class="tab" onclick="setSearchTab(this,'rawi')">Rawi</button>
+  </div>
+  <div class="search-results" id="search-results">
+    <div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Ketik kata kunci untuk mencari hadis</div></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="goHome()"><span class="ni">🏠</span><span class="nl">Beranda</span></button>
+    <button class="nav-item active" onclick="goSearch()"><span class="ni">🔍</span><span class="nl">Cari</span></button>
+    <button class="nav-item" onclick="goAbout()"><span class="ni">📖</span><span class="nl">Tentang</span></button>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="screen" id="screen-detail">
+  <div class="status-bar"><span>9:41</span><span>●●●○ WiFi 🔋</span></div>
+  <div class="app-header" id="detail-header" style="padding-left:52px;padding-right:52px;">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <div class="app-header-title" id="detail-header-title">Hadis 1</div>
+    <div class="app-header-sub" id="detail-header-sub">Niat</div>
+  </div>
+  <div class="detail-scroll" id="detail-scroll">
+    <div class="loading" id="detail-loading"><div class="spinner"></div>Memuat hadis...</div>
+    <div id="detail-content" style="display:none;padding-bottom:20px;"></div>
+  </div>
+</div>
+
+<!-- TENTANG -->
+<div class="screen" id="screen-about">
+  <div class="status-bar"><span>9:41</span><span>●●●○ WiFi 🔋</span></div>
+  <div class="app-header" style="padding:12px 16px 14px;">
+    <div class="app-header-title">Tentang Aplikasi</div>
+    <div class="app-header-sub">Hadis Arbain Nawawi</div>
+  </div>
+  <div class="about-content" style="flex:1;overflow-y:auto;padding-bottom:80px;">
+    <div class="about-section">
+      <div style="text-align:center;margin-bottom:10px;"><div style="font-family:'Noto Naskh Arabic',serif;font-size:28px;color:var(--green);direction:rtl;">الأربعون النووية</div></div>
+      <h3>Al-Arba'un An-Nawawiyyah</h3>
+      <p>Kitab hadis karya Imam Yahya bin Syaraf An-Nawawi (631–676 H), berisi 42 hadis pilihan yang mencakup pokok-pokok ajaran Islam. Kitab ini menjadi salah satu karya paling masyhur dan paling banyak dipelajari oleh umat Muslim di seluruh dunia.</p>
+    </div>
+    <div class="about-section">
+      <h3>📚 Tentang Imam Nawawi</h3>
+      <p>Imam An-Nawawi lahir di Nawa, Suriah, pada tahun 631 H. Beliau adalah seorang ulama besar mazhab Syafi'i, ahli hadis, dan ahli fiqih. Karya-karyanya sangat berpengaruh hingga hari ini, termasuk Riyadhus Shalihin dan Syarah Muslim.</p>
+    </div>
+    <div class="about-section">
+      <h3>📱 Fitur Aplikasi</h3>
+      <p>✅ Teks Arab lengkap dengan harakat<br>✅ Sanad periwayatan hadis<br>✅ Matan dan terjemahan Indonesia<br>✅ Rawi dan periwayat<br>✅ Syarah & penjelasan<br>✅ Kandungan dan hikmah<br>✅ Asbabul Wurud<br>✅ Contoh penerapan<br>✅ Pencarian cepat multi-kriteria</p>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="goHome()"><span class="ni">🏠</span><span class="nl">Beranda</span></button>
+    <button class="nav-item" onclick="goSearch()"><span class="ni">🔍</span><span class="nl">Cari</span></button>
+    <button class="nav-item active" onclick="goAbout()"><span class="ni">📖</span><span class="nl">Tentang</span></button>
+  </div>
+</div>
+
+<script>
+const HADIS = [
+  {id:1,tema:"Niat",kategori:"aqidah",rawi:"Umar bin Khattab",rawi_detail:"Abdullah bin Umar → Alqamah bin Waqqash → Muhammad bin Ibrahim At-Taimi → Yahya bin Sa'id Al-Anshari → Sufyan Ats-Tsauri → Al-Bukhari",
+  arabic:"إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+  arabic_full:"عَنْ أَمِيرِ الْمُؤْمِنِينَ أَبِي حَفْصٍ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللهُ عَنْهُ قَالَ: سَمِعْتُ رَسُولَ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى اللهِ وَرَسُولِهِ فَهِجْرَتُهُ إِلَى اللهِ وَرَسُولِهِ، وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوِ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ",
+  matan:"Sesungguhnya setiap amalan hanyalah tergantung niatnya, dan sesungguhnya setiap orang hanya mendapatkan apa yang diniatkannya. Barangsiapa hijrahnya kepada Allah dan Rasul-Nya, maka hijrahnya (diterima) kepada Allah dan Rasul-Nya. Dan barangsiapa hijrahnya untuk mendapatkan dunia atau wanita yang ingin dinikahinya, maka hijrahnya (hanya) kepada apa yang diniatkannya itu.",
+  sanad:["Rasulullah ﷺ","Umar bin Khattab (Sahabat)","'Alqamah bin Waqqash Al-Laitsi (Tabi'in)","Muhammad bin Ibrahim At-Taimi (Tabi'ut Tabi'in)","Yahya bin Sa'id Al-Anshari","Sufyan Ats-Tsauri / Imam Malik","Imam Al-Bukhari & Imam Muslim"],
+  sanad_roles:["Sumber wahyu","Perawi pertama","Perawi kedua","Perawi ketiga","Perawi keempat","Perawi kelima","Mukharrij"],
+  asbab:"Hadis ini diriwayatkan berkaitan dengan seseorang yang berhijrah dari Mekkah ke Madinah bukan karena Allah, melainkan untuk menikahi seorang wanita bernama Ummu Qais. Sehingga orang tersebut dijuluki 'Muhajir Ummu Qais'. Hal ini menjadi sebab Rasulullah ﷺ menyampaikan hadis tentang pentingnya niat.",
+  syarah:"Hadis ini merupakan salah satu hadis paling agung dalam Islam. Para ulama menyatakan bahwa hadis ini adalah sepertiga ilmu Islam. Imam Asy-Syafi'i berkata bahwa hadis ini mencakup tujuh puluh bab fiqih. Niat adalah kehendak hati yang mendorong seseorang untuk beramal. Letak niat ada di hati, bukan di lisan. Amalan yang sama bisa bernilai ibadah atau sebaliknya, bergantung pada niatnya.",
+  kandungan:["Setiap ibadah dan amal perbuatan dinilai berdasarkan niatnya","Niat menentukan kualitas dan nilai sebuah amal","Perbedaan antara ibadah dan kebiasaan terletak pada niat","Niat ikhlas karena Allah adalah syarat diterimanya amal"],
+  hikmah:["Mendorong Muslim untuk selalu menghadirkan niat yang ikhlas dalam setiap aktivitas","Mengingatkan bahwa Allah menilai hati, bukan sekadar zahir perbuatan","Menjadi motivasi agar setiap pekerjaan dunia diniatkan sebagai ibadah"],
+  contoh:["Seorang dokter berniat menyembuhkan pasien karena Allah, maka profesinya menjadi ibadah","Guru mengajar dengan niat menyebarkan ilmu karena Allah mendapat pahala","Pedagang jujur yang berniat mencari nafkah halal untuk keluarga mendapat pahala"]},
+
+  {id:2,tema:"Islam, Iman, dan Ihsan",kategori:"aqidah",rawi:"Umar bin Khattab",rawi_detail:"Umar bin Khattab → Ibn Umar → Muslim",
+  arabic:"أَنْ تَعْبُدَ اللهَ كَأَنَّكَ تَرَاهُ، فَإِنْ لَمْ تَكُنْ تَرَاهُ فَإِنَّهُ يَرَاكَ",
+  arabic_full:"عَنْ عُمَرَ رَضِيَ اللهُ عَنْهُ أَيْضاً قَالَ: بَيْنَمَا نَحْنُ جُلُوسٌ عِنْدَ رَسُولِ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ ذَاتَ يَوْمٍ إِذْ طَلَعَ عَلَيْنَا رَجُلٌ شَدِيدُ بَيَاضِ الثِّيَابِ شَدِيدُ سَوَادِ الشَّعَرِ...",
+  matan:"(Islam) bahwa engkau bersaksi tiada Tuhan selain Allah dan Muhammad adalah utusan Allah, mendirikan shalat, menunaikan zakat, berpuasa Ramadhan, dan berhaji ke Baitullah jika mampu. (Iman) bahwa engkau beriman kepada Allah, malaikat-Nya, kitab-kitab-Nya, rasul-rasul-Nya, hari akhir, dan qadar baik dan buruk. (Ihsan) bahwa engkau menyembah Allah seolah engkau melihat-Nya, jika tidak bisa, maka (yakinlah) sesungguhnya Dia melihatmu.",
+  sanad:["Rasulullah ﷺ","Umar bin Khattab (Sahabat)","Abdullah bin Umar","Imam Muslim"],
+  sanad_roles:["Sumber","Perawi pertama","Perawi kedua","Mukharrij"],
+  asbab:"Hadis ini dikenal sebagai hadis Jibril. Suatu hari seseorang berpakaian sangat putih dan berambut sangat hitam mendatangi Nabi ﷺ dan para sahabat. Orang itu adalah Malaikat Jibril yang mengajarkan pokok-pokok agama kepada umat Islam melalui sesi tanya-jawab.",
+  syarah:"Hadis ini disebut 'Ummus Sunnah' atau induknya sunnah karena mencakup seluruh pokok ajaran Islam. Tiga pilar utama dipaparkan: Islam (amal zahir), Iman (keyakinan batin), dan Ihsan (kualitas penyembahan). Ihsan adalah puncak derajat keagamaan seorang Muslim.",
+  kandungan:["Islam mencakup 5 rukun Islam yang wajib diamalkan","Iman mencakup 6 rukun iman yang wajib diyakini","Ihsan adalah tingkatan tertinggi yaitu beribadah dengan penuh kesadaran bahwa Allah melihat","Tanda hari kiamat disebutkan sebagai bagian dari ghayb"],
+  hikmah:["Menunjukkan bahwa Islam adalah agama yang menyeluruh (syamil)","Mendorong peningkatan kualitas ibadah dari sekedar ritual menuju penghayatan","Mengajarkan bahwa Allah selalu Maha Melihat seluruh perbuatan hamba"],
+  contoh:["Seseorang shalat dengan khusyuk seolah melihat Allah, inilah Ihsan","Berbuat jujur dalam kesendirian karena yakin Allah Maha Melihat","Menunaikan zakat dengan ikhlas tanpa ingin dipuji manusia"]},
+
+  {id:3,tema:"Rukun Islam",kategori:"ibadah",rawi:"Ibn Umar",rawi_detail:"Abdullah bin Umar → Al-Bukhari dan Muslim",
+  arabic:"بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ",
+  arabic_full:"عَنْ أَبِي عَبْدِ الرَّحْمَنِ عَبْدِ اللهِ بْنِ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللهُ عَنْهُمَا قَالَ: سَمِعْتُ رَسُولَ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ: شَهَادَةُ أَنْ لاَ إِلَهَ إِلاَّ اللهُ وَأَنَّ مُحَمَّداً رَسُولُ اللهِ، وَإِقَامُ الصَّلاَةِ، وَإِيتَاءُ الزَّكَاةِ، وَحَجُّ الْبَيْتِ، وَصَوْمُ رَمَضَانَ",
+  matan:"Islam dibangun di atas lima perkara: bersaksi bahwa tiada Tuhan yang berhak disembah selain Allah dan bahwa Muhammad adalah utusan Allah, mendirikan shalat, menunaikan zakat, berhaji ke Baitullah, dan berpuasa di bulan Ramadhan.",
+  sanad:["Rasulullah ﷺ","Abdullah bin Umar (Sahabat)","Para tabi'in","Al-Bukhari & Muslim"],
+  sanad_roles:["Sumber","Perawi utama","Perawi tengah","Mukharrij"],
+  asbab:"Hadis ini merupakan pernyataan umum Nabi ﷺ yang menggambarkan struktur pondasi agama Islam kepada para sahabat dalam berbagai kesempatan.",
+  syarah:"Islam diibaratkan sebagai bangunan yang berdiri di atas lima tiang. Jika salah satu tiang roboh, maka bangunannya akan melemah. Syahadat adalah fondasi, shalat adalah tiang utama, sedangkan zakat, puasa, dan haji adalah pilar pendukungnya.",
+  kandungan:["Lima rukun Islam adalah kewajiban pokok setiap Muslim","Syahadat sebagai pintu masuk Islam","Shalat sebagai tiang agama","Zakat sebagai jembatan sosial","Puasa sebagai pembersih jiwa","Haji sebagai puncak pengabdian"],
+  hikmah:["Menanamkan prioritas amal dalam kehidupan Muslim","Mengingatkan bahwa Islam bukan sekedar kepercayaan tetapi amalan nyata","Menyatukan umat Islam di seluruh dunia dalam ritual yang sama"],
+  contoh:["Seorang Muslim menjaga shalat 5 waktu sebagai tiang hidupnya","Muzakki membayar zakat maal setiap tahun untuk membersihkan harta","Jamaah haji dari seluruh dunia berkumpul di Makkah — simbol persatuan Islam"]},
+
+  {id:4,tema:"Takdir dan Penciptaan Manusia",kategori:"aqidah",rawi:"Abdullah bin Mas'ud",rawi_detail:"Abdullah bin Mas'ud → Al-Bukhari dan Muslim",
+  arabic:"إِنَّ أَحَدَكُمْ يُجْمَعُ خَلْقُهُ فِي بَطْنِ أُمِّهِ أَرْبَعِينَ يَوْمًا نُطْفَةً",
+  arabic_full:"عَنْ أَبِي عَبْدِ الرَّحْمَنِ عَبْدِ اللهِ بْنِ مَسْعُودٍ رَضِيَ اللهُ عَنْهُ قَالَ: حَدَّثَنَا رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ وَهُوَ الصَّادِقُ الْمَصْدُوقُ: إِنَّ أَحَدَكُمْ يُجْمَعُ خَلْقُهُ فِي بَطْنِ أُمِّهِ أَرْبَعِينَ يَوْمًا...",
+  matan:"Sesungguhnya setiap kalian dikumpulkan penciptaannya di perut ibunya selama empat puluh hari berupa nutfah (sperma), kemudian menjadi 'alaqah (segumpal darah) selama waktu yang sama, kemudian menjadi mudhghah (segumpal daging) selama waktu yang sama. Kemudian Allah mengutus malaikat kepadanya dan malaikat meniupkan ruh padanya, serta diperintahkan untuk menulis empat perkara: rezekinya, ajalnya, amalnya, dan apakah dia sengsara atau bahagia.",
+  sanad:["Rasulullah ﷺ","Abdullah bin Mas'ud (Sahabat)","'Alqamah & Masruq","Ibrahim An-Nakha'i","Al-A'masy","Waki' & lainnya","Al-Bukhari & Muslim"],
+  sanad_roles:["Sumber","Perawi pertama","Perawi kedua","Perawi ketiga","Perawi keempat","Perawi kelima","Mukharrij"],
+  asbab:"Hadis ini disampaikan sebagai pengajaran umum tentang asal-usul penciptaan manusia dan bagaimana Allah telah menentukan takdir setiap jiwa sejak dalam kandungan.",
+  syarah:"Hadis ini mengandung penjelasan ilmiah tentang tahapan penciptaan manusia yang luar biasa. Ilmu embriologi modern mengonfirmasi tahapan-tahapan ini. Empat hal yang ditetapkan Allah adalah qadha dan qadar yang bersifat pasti, namun manusia tetap berkewajiban berusaha.",
+  kandungan:["Tahapan penciptaan manusia: nutfah, 'alaqah, mudhghah","Penupan ruh terjadi setelah 120 hari","Allah menentukan 4 hal: rezeki, ajal, amal, nasib (bahagia/sengsara)","Takdir tidak menafikan ikhtiar manusia"],
+  hikmah:["Menumbuhkan keyakinan bahwa segala sesuatu ada dalam ketetapan Allah","Mendorong tawakal setelah berusaha maksimal","Menghilangkan rasa sombong karena manusia hanyalah makhluk yang lemah"],
+  contoh:["Seseorang yang sakit keras namun tetap berikhtiar berobat sambil bertawakal","Pedagang yang merugi namun tidak putus asa karena yakin rezeki sudah ditetapkan","Orang tua yang mendoakan anaknya sejak dalam kandungan"]},
+
+  {id:5,tema:"Bid'ah dan Perkara Baru",kategori:"aqidah",rawi:"Aisyah ra",rawi_detail:"Aisyah → Urwah bin Zubair → Imam Muslim",
+  arabic:"مَنْ أَحْدَثَ فِي أَمْرِنَا هَذَا مَا لَيْسَ مِنْهُ فَهُوَ رَدٌّ",
+  arabic_full:"عَنْ أُمِّ الْمُؤْمِنِينَ أُمِّ عَبْدِ اللهِ عَائِشَةَ رَضِيَ اللهُ عَنْهَا قَالَتْ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: مَنْ أَحْدَثَ فِي أَمْرِنَا هَذَا مَا لَيْسَ مِنْهُ فَهُوَ رَدٌّ",
+  matan:"Barangsiapa yang mengada-adakan sesuatu dalam urusan (agama) kami ini yang bukan berasal darinya, maka ia tertolak.",
+  sanad:["Rasulullah ﷺ","Aisyah ra (Sahabat)","Urwah bin Zubair (Tabi'in)","Az-Zuhri","Yunus bin Yazid","Imam Muslim"],
+  sanad_roles:["Sumber","Perawi pertama","Perawi kedua","Perawi ketiga","Perawi keempat","Mukharrij"],
+  asbab:"Hadis ini menjadi kaidah penting dalam menolak segala bentuk bid'ah dalam agama. Disampaikan sebagai peringatan kepada umat agar menjaga kemurnian ajaran Islam.",
+  syarah:"Hadis ini adalah salah satu kaidah terpenting dalam ushul fiqih Islam. 'Tertolak' berarti tidak diterima dan tidak bernilai ibadah. Hadis ini mengajarkan bahwa ibadah bersifat tauqifi — hanya boleh dilakukan sesuai tuntunan syariat.",
+  kandungan:["Segala ibadah harus berdasarkan dalil yang sahih","Bid'ah dalam agama (inovasi tanpa dasar) adalah terlarang","Prinsip bahwa ibadah adalah tauqifi (harus ada dalilnya)"],
+  hikmah:["Menjaga kemurnian ajaran Islam dari tambahan yang tidak ada dasarnya","Mendorong umat untuk selalu merujuk kepada Al-Qur'an dan Sunnah","Melindungi agama dari penyelewengan dan penyimpangan"],
+  contoh:["Ritual ibadah yang tidak ada tuntunannya dari Nabi ﷺ maka tertolak","Menambah jumlah rakaat shalat fardhu tanpa dalil adalah bid'ah","Sebaliknya, inovasi dalam urusan dunia (teknologi, muamalah) diperbolehkan"]},
+
+  {id:6,tema:"Halal dan Haram",kategori:"muamalah",rawi:"Nu'man bin Basyir",rawi_detail:"Nu'man bin Basyir → Al-Bukhari dan Muslim",
+  arabic:"إِنَّ الْحَلاَلَ بَيِّنٌ وَإِنَّ الْحَرَامَ بَيِّنٌ وَبَيْنَهُمَا أُمُورٌ مُشَبَّهَاتٌ",
+  arabic_full:"عَنْ أَبِي عَبْدِ اللهِ النُّعْمَانِ بْنِ بَشِيرٍ رَضِيَ اللهُ عَنْهُمَا قَالَ: سَمِعْتُ رَسُولَ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: إِنَّ الْحَلاَلَ بَيِّنٌ وَإِنَّ الْحَرَامَ بَيِّنٌ...",
+  matan:"Sesungguhnya yang halal itu jelas dan yang haram itu jelas, dan di antara keduanya ada perkara-perkara yang samar (syubhat). Barangsiapa yang memelihara dirinya dari yang syubhat, maka ia telah membersihkan agama dan kehormatannya. Barangsiapa yang terjerumus dalam perkara syubhat, maka ia seperti penggembala yang menggembala di sekitar tanah larangan...",
+  sanad:["Rasulullah ﷺ","Nu'man bin Basyir (Sahabat)","'Amir Asy-Sya'bi (Tabi'in)","Imam Al-Bukhari & Muslim"],
+  sanad_roles:["Sumber","Perawi pertama","Perawi kedua","Mukharrij"],
+  asbab:"Hadis ini disampaikan dalam konteks mengajarkan kehati-hatian umat Islam dalam mengonsumsi sesuatu dan melakukan transaksi, terutama dalam hal yang meragukan.",
+  syarah:"Hadis ini dibagi tiga zona: halal (jelas boleh), haram (jelas terlarang), dan syubhat (meragukan). Prinsip kehati-hatian (ihtiyath) sangat ditekankan. Perumpamaan penggembala dan tanah larangan menggambarkan bahwa mendekati batas larangan sangat berbahaya.",
+  kandungan:["Tiga kategori hukum: halal, haram, syubhat","Kehati-hatian terhadap perkara syubhat","Hati adalah tempat yang mempengaruhi seluruh anggota tubuh","Prinsip menjauhi hal yang meragukan"],
+  hikmah:["Mendidik Muslim untuk selalu berhati-hati dalam bertindak","Menunjukkan pentingnya menjaga integritas hati","Mendorong kehidupan yang bersih dari syubhat"],
+  contoh:["Menghindari makanan yang meragukan kehalalannya","Menjauhi transaksi keuangan yang mengandung unsur riba yang samar","Tidak menerima pemberian dari sumber yang tidak jelas kehalalannya"]},
+
+  {id:7,tema:"Agama adalah Nasihat",kategori:"akhlak",rawi:"Tamim Ad-Dari",rawi_detail:"Tamim Ad-Dari → Imam Muslim",
+  arabic:"الدِّينُ النَّصِيحَةُ",
+  arabic_full:"عَنْ أَبِي رُقَيَّةَ تَمِيمِ بْنِ أَوْسٍ الدَّارِيِّ رَضِيَ اللهُ عَنْهُ أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ: الدِّينُ النَّصِيحَةُ. قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ وَلِكِتَابِهِ وَلِرَسُولِهِ وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ",
+  matan:"Agama adalah nasihat. Kami bertanya: Untuk siapa? Beliau menjawab: Untuk Allah, Kitab-Nya, Rasul-Nya, pemimpin kaum muslimin, dan umumnya kaum muslimin.",
+  sanad:["Rasulullah ﷺ","Tamim Ad-Dari (Sahabat)","Rufa'i bin Mihran","Imam Muslim"],
+  sanad_roles:["Sumber","Perawi pertama","Perawi kedua","Mukharrij"],
+  asbab:"Hadis ini disampaikan ketika Nabi ﷺ menegaskan inti dari agama Islam. Para sahabat bertanya lebih lanjut tentang kepada siapa nasihat itu ditujukan.",
+  syarah:"An-Nashihah dalam bahasa Arab berarti kemurnian dan ketulusan. 'Agama adalah nasihat' bermakna inti dari agama adalah ketulusan dan kejujuran dalam hubungan dengan Allah, dengan ajaran-Nya, dengan Nabi-Nya, dengan pemimpin, dan dengan sesama Muslim.",
+  kandungan:["Nasihat kepada Allah: ikhlas dalam ibadah","Nasihat kepada Kitab-Nya: mengimani, mempelajari, mengamalkan Al-Qur'an","Nasihat kepada Rasul: mencintai dan mengikuti Sunnah","Nasihat kepada pemimpin: taat dan mendoakan dalam kebaikan","Nasihat kepada umat: saling peduli dan menolong"],
+  hikmah:["Menanamkan budaya saling menasihati dalam kebaikan","Mendorong kepedulian sosial di antara umat Islam","Mengingatkan tanggung jawab bersama terhadap agama dan masyarakat"],
+  contoh:["Mengingatkan teman yang lalai shalat dengan cara yang lembut","Memberikan masukan konstruktif kepada pemimpin melalui saluran yang tepat","Menyebarkan informasi yang benar dan bermanfaat kepada sesama"]}
+];
+
+let currentTab='';let searchTab='all';let currentHadis=null;let currentTema='';
+
+function renderHadisList(list,container){
+  if(!list.length){container.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">Tidak ada hadis ditemukan</div></div>';return;}
+  container.innerHTML=list.map(h=>`
+    <div class="hadis-card" onclick="openHadis(${h.id})">
+      <div class="hadis-card-header">
+        <div class="hadis-num">${h.id}</div>
+        <div class="hadis-tema">
+          <div class="hadis-tema-title">${h.tema}</div>
+          <div class="hadis-tema-rawi">Diriwayatkan oleh ${h.rawi}</div>
+        </div>
+      </div>
+      <div class="hadis-arabic">${h.arabic}</div>
+      <div class="hadis-preview">${h.matan.substring(0,100)}...</div>
+      <div class="hadis-badges">
+        <span class="badge badge-green">${h.kategori}</span>
+        <span class="badge badge-gold">HR. ${h.rawi.split(' ')[0]}</span>
+      </div>
+    </div>`).join('');
+}
+
+function filterTema(el,tema){
+  document.querySelectorAll('.tema-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');currentTema=tema;
+  const list=tema?HADIS.filter(h=>h.kategori===tema):HADIS;
+  renderHadisList(list,document.getElementById('home-list'));
+}
+
+function openHadis(id){
+  currentHadis=HADIS.find(h=>h.id===id);
+  if(!currentHadis)return;
+  showScreen('screen-detail');
+  document.getElementById('detail-header-title').textContent='Hadis ke-'+currentHadis.id;
+  document.getElementById('detail-header-sub').textContent=currentHadis.tema;
+  document.getElementById('detail-loading').style.display='flex';
+  document.getElementById('detail-content').style.display='none';
+  document.getElementById('detail-scroll').scrollTop=0;
+  setTimeout(()=>{
+    renderDetail(currentHadis);
+    document.getElementById('detail-loading').style.display='none';
+    document.getElementById('detail-content').style.display='block';
+  },600);
+}
+
+function renderDetail(h){
+  const sanadHtml=h.sanad.map((s,i)=>`
+    <div class="sanad-item">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div class="sanad-dot"></div>
+        ${i<h.sanad.length-1?'<div class="sanad-line"></div>':''}
+      </div>
+      <div>
+        <div class="sanad-name">${s}</div>
+        <div class="sanad-role">${h.sanad_roles[i]||''}</div>
+      </div>
+    </div>`).join('');
+
+  const kandunganHtml=h.kandungan.map(k=>`<div style="display:flex;gap:6px;margin-bottom:6px;"><span style="color:var(--green);flex-shrink:0;">●</span><span>${k}</span></div>`).join('');
+  const hikmahHtml=h.hikmah.map(hk=>`<div style="display:flex;gap:6px;margin-bottom:6px;"><span style="color:var(--gold);flex-shrink:0;">✦</span><span>${hk}</span></div>`).join('');
+  const contohHtml=h.contoh.map((c,i)=>`<div style="background:var(--cream2);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px;"><span style="font-weight:600;color:var(--green);">${i+1}.</span> ${c}</div>`).join('');
+
+  document.getElementById('detail-content').innerHTML=`
+    <div style="padding:12px 16px 0;">
+      <div class="detail-label">Hadis ke-${h.id} | ${h.tema}</div>
+      <div style="background:var(--gold-pale);border:1px solid var(--gold-border);border-radius:var(--radius);padding:14px;margin-top:8px;">
+        <div style="font-family:'Noto Naskh Arabic',serif;font-size:18px;color:var(--ink);direction:rtl;text-align:right;line-height:2;">${h.arabic_full}</div>
+      </div>
+    </div>
+    ${section('📜','Terjemahan (Matan)',h.matan,'green')}
+    ${section('🔗','Sanad Periwayatan',sanadHtml,'brown')}
+    ${section('👤','Rawi','<strong>'+h.rawi+'</strong><br><span style="font-size:11px;color:var(--ink-muted);">'+h.rawi_detail+'</span>','gold')}
+    ${section('📖','Asbabul Wurud',h.asbab,'blue')}
+    ${section('💡','Syarah & Penjelasan',h.syarah,'green')}
+    ${section('📋','Kandungan Hadis',kandunganHtml,'brown')}
+    ${section('🌟','Hikmah & Pelajaran',hikmahHtml,'gold')}
+    ${section('🎯','Contoh Penerapan',contohHtml,'blue')}
+  `;
+  document.querySelectorAll('.detail-section-header').forEach(el=>{
+    el.addEventListener('click',function(){
+      const body=this.nextElementSibling;
+      const tog=this.querySelector('.detail-section-toggle');
+      body.classList.toggle('hidden');
+      tog.textContent=body.classList.contains('hidden')?'▼':'▲';
+    });
+  });
+}
+
+const colMap={green:'#0F5C3A',brown:'#6B3E1F',gold:'#B8860B',blue:'#185FA5'};
+function section(icon,title,body,color){
+  const c=colMap[color]||'#0F5C3A';
+  return `<div class="detail-section">
+    <div class="detail-section-header">
+      <div class="detail-section-icon" style="background:${c}20;">${icon}</div>
+      <div class="detail-section-title">${title}</div>
+      <span class="detail-section-toggle">▲</span>
+    </div>
+    <div class="detail-section-body">${body}</div>
+  </div>`;
+}
+
+function doSearch(q){
+  const container=document.getElementById('search-results');
+  if(!q.trim()){container.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Ketik kata kunci untuk mencari hadis</div></div>';return;}
+  const qLow=q.toLowerCase();
+  let results=HADIS.filter(h=>{
+    if(searchTab==='tema')return h.tema.toLowerCase().includes(qLow)||h.kategori.includes(qLow);
+    if(searchTab==='terjemahan')return h.matan.toLowerCase().includes(qLow);
+    if(searchTab==='rawi')return h.rawi.toLowerCase().includes(qLow);
+    return h.tema.toLowerCase().includes(qLow)||h.matan.toLowerCase().includes(qLow)||h.rawi.toLowerCase().includes(qLow)||h.kategori.includes(qLow)||h.arabic.includes(q)||h.syarah.toLowerCase().includes(qLow);
+  });
+  if(!results.length){container.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Tidak ditemukan hasil untuk "<strong>'+q+'</strong>"</div></div>';return;}
+  const hl=(t)=>t.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<span class="highlight">$1</span>');
+  container.innerHTML='<div class="search-cat">'+results.length+' hasil ditemukan</div>'+results.map(h=>`
+    <div class="result-item" onclick="openHadis(${h.id})">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <div class="hadis-num" style="width:28px;height:28px;font-size:12px;">${h.id}</div>
+        <div><strong>${hl(h.tema)}</strong><br><span style="font-size:11px;color:var(--ink-muted);">${hl(h.rawi)}</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--ink-soft);line-height:1.5;">${hl(h.matan.substring(0,90))}...</div>
+    </div>`).join('');
+}
+
+function setSearchTab(el,tab){
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');searchTab=tab;
+  doSearch(document.getElementById('main-search').value);
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){showScreen('screen-home');}
+function goSearch(){showScreen('screen-search');setTimeout(()=>document.getElementById('main-search').focus(),100);}
+function goAbout(){showScreen('screen-about');}
+function goBack(){
+  if(document.getElementById('screen-detail').classList.contains('active'))goHome();
+}
+
+renderHadisList(HADIS,document.getElementById('home-list'));
+</script>
+</body>
+</html>
